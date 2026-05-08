@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Student Record System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* ── Reset & Variables ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-dark:   #0f2044;
+    --blue-mid:    #1a3a6e;
+    --blue:        #1e4db7;
+    --blue-light:  #2d6be4;
+    --blue-accent: #4f8ef7;
+    --blue-glow:   #93c5fd;
+    --blue-soft:   #dbeafe;
+    --blue-faint:  #eff6ff;
+    --gold:        #f0c040;
+    --offwhite:    #f5f8ff;
+    --muted:       #6b84b0;
+    --danger:      #dc2626;
+    --success:     #16a34a;
+    --radius:      10px;
+    --shadow:      0 4px 24px rgba(15,32,68,.13);
+    --trans:       .22s cubic-bezier(.4,0,.2,1);
+  }
+
+  html { font-size: 15px; }
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--offwhite);
+    color: var(--blue-dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-mid) 100%);
+    padding: 0 2.5rem;
+    height: 66px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    border-bottom: 3px solid var(--gold);
+    box-shadow: 0 2px 20px rgba(15,32,68,.35);
+  }
+  .header-brand { display: flex; align-items: baseline; gap: .6rem; }
+  .header-brand h1 {
+    font-family: 'DM Serif Display', serif;
+    color: #fff;
+    font-size: 1.45rem;
+    letter-spacing: .02em;
+  }
+  .header-brand span {
+    font-family: 'DM Mono', monospace;
+    color: var(--gold);
+    font-size: .75rem;
+    letter-spacing: .12em;
+  }
+  .header-meta {
+    font-family: 'DM Mono', monospace;
+    color: var(--blue-glow);
+    font-size: .72rem;
+    letter-spacing: .08em;
+  }
+
+  /* ── Layout ── */
+  .shell { display: flex; flex: 1; }
+
+  /* ── Sidebar ── */
+  aside {
+    width: 228px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, var(--blue-mid) 0%, var(--blue-dark) 100%);
+    padding: 2rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+    box-shadow: 2px 0 16px rgba(15,32,68,.18);
+  }
+  .aside-label {
+    font-family: 'DM Mono', monospace;
+    font-size: .62rem;
+    letter-spacing: .18em;
+    color: var(--blue-glow);
+    padding: 0 1.4rem .8rem;
+    text-transform: uppercase;
+    opacity: .7;
+  }
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    width: 100%;
+    padding: .78rem 1.4rem;
+    background: none;
+    border: none;
+    color: #c8d8f8;
+    font-family: 'Outfit', sans-serif;
+    font-size: .92rem;
+    font-weight: 400;
+    cursor: pointer;
+    text-align: left;
+    transition: background var(--trans), color var(--trans), padding-left var(--trans);
+    border-left: 3px solid transparent;
+  }
+  .nav-btn .icon { font-size: 1.1rem; opacity: .75; }
+  .nav-btn:hover { background: rgba(255,255,255,.08); padding-left: 1.75rem; color: #fff; }
+  .nav-btn.active {
+    background: rgba(79,142,247,.18);
+    border-left-color: var(--blue-accent);
+    color: var(--blue-accent);
+    font-weight: 600;
+  }
+  .nav-btn.active .icon { opacity: 1; }
+
+  /* ── Main ── */
+  main { flex: 1; padding: 2.5rem 2.8rem; overflow-y: auto; }
+  .page { display: none; animation: fadeIn .28s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ── Page headers ── */
+  .page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--blue-soft);
+  }
+  .page-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--blue-dark);
+    line-height: 1;
+  }
+  .page-header p { color: var(--muted); font-size: .85rem; margin-top: .3rem; }
+
+  /* ── Cards ── */
+  .card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(30,77,183,.07);
+  }
+
+  /* ── Stat cards ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .stat-card {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--blue-light) 100%);
+    border-radius: var(--radius);
+    padding: 1.3rem 1.5rem;
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(30,77,183,.3);
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    right: -20px; top: -20px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.08);
+  }
+  .stat-card .s-label { font-size: .68rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+  .stat-card .s-value { font-size: 2rem; font-weight: 700; line-height: 1.2; margin-top: .3rem; }
+  .stat-card.gold   { background: linear-gradient(135deg, #92400e 0%, #d97706 100%); box-shadow: 0 4px 16px rgba(146,64,14,.3); }
+  .stat-card.purple { background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%); box-shadow: 0 4px 16px rgba(76,29,149,.3); }
+  .stat-card.green  { background: linear-gradient(135deg, #14532d 0%, #16a34a 100%); box-shadow: 0 4px 16px rgba(20,83,45,.3); }
+  .stat-card.red    { background: linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%); box-shadow: 0 4px 16px rgba(127,29,29,.3); }
+
+  /* ── Form ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .form-group { display: flex; flex-direction: column; gap: .4rem; }
+  .form-group.full { grid-column: 1 / -1; }
+  label {
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    color: var(--blue-mid);
+    text-transform: uppercase;
+  }
+  input, select {
+    padding: .72rem 1rem;
+    border: 2px solid #dce8ff;
+    border-radius: var(--radius);
+    font-family: 'Outfit', sans-serif;
+    font-size: .95rem;
+    color: var(--blue-dark);
+    background: var(--blue-faint);
+    transition: border-color var(--trans), box-shadow var(--trans);
+    outline: none;
+  }
+  input:focus, select:focus {
+    border-color: var(--blue-light);
+    box-shadow: 0 0 0 3px rgba(45,107,228,.15);
+    background: #fff;
+  }
+  input::placeholder { color: var(--muted); opacity: .7; }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .65rem 1.4rem;
+    border-radius: var(--radius);
+    font-family: 'Outfit', sans-serif;
+    font-size: .9rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: transform var(--trans), box-shadow var(--trans), background var(--trans);
+    letter-spacing: .02em;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--blue-light) 100%);
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(30,77,183,.35);
+  }
+  .btn-primary:hover { background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-mid) 100%); }
+  .btn-secondary { background: var(--blue-soft); color: var(--blue-mid); box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .btn-secondary:hover { background: #bfdbfe; }
+  .btn-danger { background: var(--danger); color: #fff; box-shadow: 0 2px 10px rgba(220,38,38,.3); }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-sm { padding: .4rem .9rem; font-size: .8rem; }
+  .btn-row { display: flex; gap: .75rem; margin-top: 1.5rem; flex-wrap: wrap; }
+
+  /* ── Table ── */
+  .table-wrap { overflow-x: auto; border-radius: var(--radius); box-shadow: var(--shadow); background: #fff; border: 1px solid rgba(30,77,183,.08); }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-mid) 100%); color: #fff; }
+  th { padding: 1rem 1.2rem; text-align: left; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; white-space: nowrap; }
+  td { padding: .85rem 1.2rem; border-bottom: 1px solid #eef2ff; font-size: .9rem; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background var(--trans); }
+  tbody tr:hover { background: var(--blue-faint); }
+
+  /* ── Badges ── */
+  .sr-badge {
+    font-family: 'DM Mono', monospace; font-size: .78rem;
+    background: var(--blue-soft); color: var(--blue-mid);
+    padding: .2rem .6rem; border-radius: 5px; border: 1px solid #bfdbfe;
+  }
+  .sect-badge {
+    font-size: .75rem; background: rgba(30,77,183,.1); color: var(--blue);
+    padding: .18rem .6rem; border-radius: 20px; font-weight: 700; border: 1px solid rgba(30,77,183,.2);
+  }
+  .pass-badge {
+    display: inline-flex; align-items: center; gap: .3rem;
+    font-size: .75rem; font-weight: 700;
+    background: #dcfce7; color: #15803d;
+    padding: .22rem .65rem; border-radius: 20px; border: 1px solid #86efac;
+  }
+  .fail-badge {
+    display: inline-flex; align-items: center; gap: .3rem;
+    font-size: .75rem; font-weight: 700;
+    background: #fee2e2; color: #dc2626;
+    padding: .22rem .65rem; border-radius: 20px; border: 1px solid #fca5a5;
+  }
+  .honor1-badge {
+    display: inline-flex; align-items: center; gap: .3rem;
+    font-size: .75rem; font-weight: 700;
+    background: #fef3c7; color: #92400e;
+    padding: .22rem .7rem; border-radius: 20px; border: 1px solid #fcd34d;
+  }
+  .honor2-badge {
+    display: inline-flex; align-items: center; gap: .3rem;
+    font-size: .75rem; font-weight: 700;
+    background: #ede9fe; color: #5b21b6;
+    padding: .22rem .7rem; border-radius: 20px; border: 1px solid #c4b5fd;
+  }
+  .no-honor-badge {
+    display: inline-flex; align-items: center; gap: .3rem;
+    font-size: .75rem; font-weight: 600;
+    background: #f1f5f9; color: #64748b;
+    padding: .22rem .65rem; border-radius: 20px; border: 1px solid #cbd5e1;
+  }
+  .action-cell { display: flex; gap: .5rem; }
+
+  /* ── Search bar ── */
+  .search-row { display: flex; gap: 1rem; margin-bottom: 1.4rem; align-items: center; }
+  .search-wrap { position: relative; flex: 1; max-width: 360px; }
+  .search-wrap input { padding-left: 2.5rem; width: 100%; }
+  .search-icon { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1rem; pointer-events: none; }
+
+  /* ── Courses subform ── */
+  .course-row { display: grid; grid-template-columns: 1fr 120px 36px; gap: .6rem; align-items: center; margin-bottom: .5rem; animation: fadeIn .2s ease; }
+  .course-row input { margin: 0; }
+  .remove-course {
+    background: none; border: 2px solid #dce8ff; border-radius: 8px;
+    color: var(--danger); font-size: 1.1rem; cursor: pointer;
+    height: 40px; width: 36px; display: flex; align-items: center; justify-content: center;
+    transition: background var(--trans), border-color var(--trans);
+  }
+  .remove-course:hover { background: #fee2e2; border-color: var(--danger); }
+  .courses-header { display: grid; grid-template-columns: 1fr 120px 36px; gap: .6rem; margin-bottom: .4rem; }
+  .courses-header label { font-size: .72rem; }
+
+  /* ── Student Record view ── */
+  .record-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .record-stat {
+    background: linear-gradient(135deg, var(--blue-faint) 0%, var(--blue-soft) 100%);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.3rem;
+    border: 1px solid rgba(30,77,183,.12);
+  }
+  .record-stat .label { font-size: .7rem; font-weight: 600; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+  .record-stat .value { font-size: 1.1rem; font-weight: 700; color: var(--blue-dark); margin-top: .3rem; }
+
+  /* ── Status banner ── */
+  .status-banner {
+    border-radius: var(--radius);
+    padding: 1.2rem 1.6rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-weight: 600;
+  }
+  .status-banner.passed { background: #dcfce7; color: #14532d; border: 1.5px solid #86efac; }
+  .status-banner.failed { background: #fee2e2; color: #7f1d1d; border: 1.5px solid #fca5a5; }
+  .status-banner.honor1 { background: #fef3c7; color: #92400e; border: 1.5px solid #fcd34d; }
+  .status-banner.honor2 { background: #ede9fe; color: #4c1d95; border: 1.5px solid #c4b5fd; }
+  .status-banner .banner-icon { font-size: 1.8rem; flex-shrink: 0; }
+  .status-banner .banner-text .b-title { font-size: 1rem; font-weight: 700; }
+  .status-banner .banner-text .b-sub { font-size: .82rem; opacity: .8; margin-top: .15rem; font-weight: 400; }
+
+  /* ── Toast ── */
+  #toast-container { position: fixed; bottom: 2rem; right: 2rem; display: flex; flex-direction: column; gap: .6rem; z-index: 999; }
+  .toast {
+    background: var(--blue-dark); color: #fff;
+    padding: .85rem 1.4rem; border-radius: var(--radius);
+    box-shadow: 0 8px 30px rgba(15,32,68,.3);
+    font-size: .88rem; display: flex; align-items: center; gap: .6rem;
+    animation: slideUp .3s ease; max-width: 340px;
+  }
+  .toast.success { border-left: 4px solid var(--success); }
+  .toast.error   { border-left: 4px solid var(--danger); }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(15,32,68,.6);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    animation: fadeIn .2s ease;
+  }
+  .modal {
+    background: #fff; border-radius: 14px; padding: 2rem;
+    width: 460px; max-width: 95vw;
+    box-shadow: 0 20px 60px rgba(15,32,68,.3);
+    animation: slideUp .25s ease;
+    border-top: 4px solid var(--blue-light);
+  }
+  .modal h3 { font-family: 'DM Serif Display', serif; font-size: 1.5rem; margin-bottom: 1.4rem; color: var(--blue-dark); }
+
+  /* ── Empty state ── */
+  .empty { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+  .empty .emoji { font-size: 2.5rem; margin-bottom: .8rem; }
+  .empty p { font-size: .95rem; }
+
+  /* ── Section title ── */
+  .section-title {
+    font-family: 'DM Mono', monospace; font-size: .7rem; letter-spacing: .15em;
+    color: var(--muted); text-transform: uppercase;
+    margin-bottom: 1rem; padding-bottom: .5rem; border-bottom: 1px solid #eef2ff;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 700px) {
+    aside { width: 54px; }
+    .nav-btn span { display: none; }
+    .nav-btn { padding: .75rem; justify-content: center; }
+    main { padding: 1.5rem 1rem; }
+    .form-grid { grid-template-columns: 1fr; }
+    header { padding: 0 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-brand">
+    <h1>Student Records</h1>
+    <span>BSIT · 1C</span>
+  </div>
+  <div class="header-meta">John Harriette A. Macalintal</div>
+</header>
+
+<div class="shell">
+  <!-- Sidebar -->
+  <aside>
+    <div class="aside-label">Main Menu</div>
+    <button class="nav-btn active" onclick="navigate('home')">
+      <span class="icon">🏠</span><span>Dashboard</span>
+    </button>
+    <button class="nav-btn" onclick="navigate('add-student')">
+      <span class="icon">➕</span><span>Add Student</span>
+    </button>
+    <button class="nav-btn" onclick="navigate('add-course')">
+      <span class="icon">📚</span><span>Add Course</span>
+    </button>
+    <button class="nav-btn" onclick="navigate('student-list')">
+      <span class="icon">📋</span><span>Student List</span>
+    </button>
+    <button class="nav-btn" onclick="navigate('student-record')">
+      <span class="icon">📊</span><span>Student Record</span>
+    </button>
+  </aside>
+
+  <main>
+    <!-- ── Dashboard ── -->
+    <div id="page-home" class="page active">
+      <div class="page-header">
+        <div><h2>Dashboard</h2><p>Overview of student records</p></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="s-label">Total Students</div><div class="s-value" id="stat-total">—</div></div>
+        <div class="stat-card green"><div class="s-label">Passed</div><div class="s-value" id="stat-passed">—</div></div>
+        <div class="stat-card red"><div class="s-label">Failed</div><div class="s-value" id="stat-failed">—</div></div>
+        <div class="stat-card gold"><div class="s-label">1st Honors</div><div class="s-value" id="stat-honor1">—</div></div>
+        <div class="stat-card purple"><div class="s-label">2nd Honors</div><div class="s-value" id="stat-honor2">—</div></div>
+        <div class="stat-card"><div class="s-label">Sections</div><div class="s-value" id="stat-sections">—</div></div>
+      </div>
+      <div class="card">
+        <div class="section-title">Recent Students</div>
+        <div id="dash-table-wrap"></div>
+      </div>
+    </div>
+
+    <!-- ── Add Student ── -->
+    <div id="page-add-student" class="page">
+      <div class="page-header">
+        <div><h2>Add Student</h2><p>Register a new student record</p></div>
+      </div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Full Name</label>
+            <input id="as-name" type="text" placeholder="e.g. Juan Dela Cruz" oninput="validateNameInput(this)" />
+          </div>
+          <div class="form-group">
+            <label>SR-Code</label>
+            <input id="as-srcode" type="text" placeholder="e.g. 21-00001" />
+          </div>
+          <div class="form-group">
+            <label>Section</label>
+            <select id="as-section">
+              <option value="">— Select Section —</option>
+              <option>1-A</option><option>1-B</option><option>1-C</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveStudent()">💾 Save</button>
+          <button class="btn btn-secondary" onclick="clearAddStudent()">✕ Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Add Course ── -->
+    <div id="page-add-course" class="page">
+      <div class="page-header">
+        <div><h2>Add Course</h2><p>Assign courses and grades to a student</p></div>
+      </div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Student SR-Code or Name</label>
+            <input id="ac-student" type="text" placeholder="Enter SR-Code or student name" />
+          </div>
+        </div>
+        <div style="margin-top:1.4rem;">
+          <div class="section-title">Courses</div>
+          <div class="courses-header">
+            <label>Course Title</label>
+            <label>Grade</label>
+            <label></label>
+          </div>
+          <div id="course-list"></div>
+          <button class="btn btn-secondary btn-sm" onclick="addCourseRow()">+ Add Course</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveCourses()">💾 Save</button>
+          <button class="btn btn-secondary" onclick="clearAddCourse()">✕ Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Student List ── -->
+    <div id="page-student-list" class="page">
+      <div class="page-header">
+        <div><h2>Student List</h2><p>All registered students</p></div>
+      </div>
+      <div class="search-row">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input id="sl-search" type="text" placeholder="Search by name or SR-Code…" oninput="renderStudentList()" />
+        </div>
+      </div>
+      <div class="table-wrap" id="sl-table"></div>
+    </div>
+
+    <!-- ── Student Record ── -->
+    <div id="page-student-record" class="page">
+      <div class="page-header">
+        <div><h2>Student Record</h2><p>View complete academic record</p></div>
+      </div>
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Search by SR-Code or Name</label>
+            <input id="sr-search" type="text" placeholder="e.g. 21-00001" />
+          </div>
+          <div class="form-group" style="justify-content:flex-end; padding-top:1.4rem;">
+            <button class="btn btn-primary" onclick="loadRecord()">🔍 View Record</button>
+          </div>
+        </div>
+      </div>
+      <div id="sr-result"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- Edit Modal -->
+<div id="edit-modal" class="modal-overlay" style="display:none;">
+  <div class="modal">
+    <h3>✏️ Edit Student</h3>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Full Name</label>
+        <input id="em-name" type="text" oninput="validateNameInput(this)" />
+      </div>
+      <div class="form-group">
+        <label>SR-Code</label>
+        <input id="em-srcode" type="text" disabled style="opacity:.55;" />
+      </div>
+      <div class="form-group">
+        <label>Section</label>
+        <select id="em-section">
+          <option value="">— Select Section —</option>
+          <option>1-A</option><option>1-B</option><option>1-C</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="submitEdit()">💾 Save Changes</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:5000/api';
+let students = [];
+let editingSrCode = null;
+
+// ── Grading helpers ───────────────────────────────────────────────────────────
+// Philippine grading system: 1.00 = highest, 3.00 = passing, above 3.00 = fail
+function computeAvg(courses) {
+  if (!courses || !courses.length) return null;
+  return courses.reduce((a, c) => a + c.grade, 0) / courses.length;
+}
+
+function passBadge(avg) {
+  if (avg === null) return '<span class="no-honor-badge">— No Data</span>';
+  return avg <= 3.00
+    ? '<span class="pass-badge">✔ Passed</span>'
+    : '<span class="fail-badge">✘ Failed</span>';
+}
+
+function honorBadge(avg) {
+  if (avg === null) return '<span class="no-honor-badge">— No Data</span>';
+  if (avg >= 1.00 && avg <= 1.49) return '<span class="honor1-badge">🥇 1st Honor</span>';
+  if (avg >= 1.50 && avg <= 1.99) return '<span class="honor2-badge">🥈 2nd Honor</span>';
+  return '<span class="no-honor-badge">— Not in Honors</span>';
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  event.currentTarget.classList.add('active');
+
+  if (page === 'home')           { fetchStudents().then(renderDashboard); }
+  if (page === 'student-list')   { fetchStudents().then(renderStudentList); }
+  if (page === 'add-course')     { initCourseForm(); }
+  if (page === 'student-record') { document.getElementById('sr-result').innerHTML = ''; }
+}
+
+// ── API helpers ───────────────────────────────────────────────────────────────
+async function fetchStudents() {
+  try {
+    const res = await fetch(`${API}/students`);
+    students = await res.json();
+  } catch { students = []; showToast('Cannot reach server. Make sure app.py is running.', 'error'); }
+  return students;
+}
+async function apiPost(url, data) {
+  const res = await fetch(url, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
+  return res.json();
+}
+async function apiPut(url, data) {
+  const res = await fetch(url, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
+  return res.json();
+}
+async function apiDelete(url) {
+  const res = await fetch(url, { method: 'DELETE' });
+  return res.json();
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function showToast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${type === 'success' ? '✅' : '❌'}</span> ${msg}`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ── Dashboard ─────────────────────────────────────────────────────────────────
+function renderDashboard() {
+  document.getElementById('stat-total').textContent = students.length;
+  const sects = new Set(students.map(s => s.section)).size;
+  document.getElementById('stat-sections').textContent = sects;
+
+  let passed = 0, failed = 0, honor1 = 0, honor2 = 0;
+  students.forEach(s => {
+    const avg = computeAvg(s.courses);
+    if (avg === null) return;
+    if (avg <= 3.00) passed++; else failed++;
+    if (avg >= 1.00 && avg <= 1.49) honor1++;
+    else if (avg >= 1.50 && avg <= 1.99) honor2++;
+  });
+  document.getElementById('stat-passed').textContent = passed;
+  document.getElementById('stat-failed').textContent = failed;
+  document.getElementById('stat-honor1').textContent = honor1;
+  document.getElementById('stat-honor2').textContent = honor2;
+
+  const recent = students.slice(-5).reverse();
+  const wrap = document.getElementById('dash-table-wrap');
+  if (!recent.length) { wrap.innerHTML = emptyState('No students yet'); return; }
+  wrap.innerHTML = buildTable(recent, false);
+}
+
+// ── Add Student ───────────────────────────────────────────────────────────────
+async function saveStudent() {
+  const name    = document.getElementById('as-name').value.trim();
+  const sr_code = document.getElementById('as-srcode').value.trim();
+  const section = document.getElementById('as-section').value.trim();
+  if (!name || !sr_code || !section) { showToast('Please fill in all fields.', 'error'); return; }
+  if (/\d/.test(name)) { showToast('Name must not contain numbers.', 'error'); return; }
+  try {
+    const res = await apiPost(`${API}/students`, { name, sr_code, section });
+    if (res.error) { showToast(res.error, 'error'); return; }
+    showToast(`Student "${name}" added!`);
+    clearAddStudent();
+  } catch { showToast('Server error.', 'error'); }
+}
+
+function clearAddStudent() {
+  ['as-name','as-srcode'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('as-section').value = '';
+}
+
+// ── Add Course ────────────────────────────────────────────────────────────────
+function initCourseForm() {
+  document.getElementById('ac-student').value = '';
+  document.getElementById('course-list').innerHTML = '';
+  addCourseRow(); addCourseRow(); addCourseRow();
+}
+
+function addCourseRow() {
+  const row = document.createElement('div');
+  row.className = 'course-row';
+  row.innerHTML = `
+    <input type="text" placeholder="e.g. Computer Programming 1" />
+    <input type="number" placeholder="Grade (1.00–5.00)" min="1" max="5" step="0.01" />
+    <button class="remove-course" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById('course-list').appendChild(row);
+}
+
+async function saveCourses() {
+  const query = document.getElementById('ac-student').value.trim();
+  if (!query) { showToast('Enter a student SR-Code or name.', 'error'); return; }
+  await fetchStudents();
+  const student = students.find(s =>
+    s.sr_code.toLowerCase() === query.toLowerCase() ||
+    s.name.toLowerCase().includes(query.toLowerCase()));
+  if (!student) { showToast('Student not found.', 'error'); return; }
+
+  const rows = document.querySelectorAll('.course-row');
+  const courses = [];
+  rows.forEach(r => {
+    const [titleIn, gradeIn] = r.querySelectorAll('input');
+    if (titleIn.value.trim()) courses.push({ title: titleIn.value.trim(), grade: parseFloat(gradeIn.value) || 0 });
+  });
+  if (!courses.length) { showToast('Add at least one course.', 'error'); return; }
+
+  try {
+    const res = await apiPost(`${API}/students/${student.sr_code}/courses`, { courses });
+    if (res.error) { showToast(res.error, 'error'); return; }
+    showToast(`Courses saved for ${student.name}!`);
+  } catch { showToast('Server error.', 'error'); }
+}
+
+function clearAddCourse() { initCourseForm(); }
+
+// ── Student List ──────────────────────────────────────────────────────────────
+async function renderStudentList() {
+  if (!students.length) await fetchStudents();
+  const q = (document.getElementById('sl-search')?.value || '').toLowerCase();
+  const filtered = students.filter(s =>
+    s.name.toLowerCase().includes(q) || s.sr_code.toLowerCase().includes(q));
+  document.getElementById('sl-table').innerHTML = filtered.length
+    ? buildTable(filtered, true)
+    : emptyState('No students match your search');
+}
+
+function buildTable(list, withActions) {
+  const rows = list.map((s, i) => {
+    const avg = computeAvg(s.courses);
+    const avgDisplay = avg !== null ? avg.toFixed(2) : '—';
+    return `
+    <tr>
+      <td>${i + 1}</td>
+      <td><strong>${s.name}</strong></td>
+      <td><span class="sr-badge">${s.sr_code}</span></td>
+      <td><span class="sect-badge">${s.section}</span></td>
+      <td>${passBadge(avg)}</td>
+      <td>${honorBadge(avg)}</td>
+      <td style="font-family:'DM Mono',monospace;font-weight:700;color:var(--blue-light)">${avgDisplay}</td>
+      ${withActions ? `
+      <td><div class="action-cell">
+        <button class="btn btn-sm btn-secondary" onclick="openEdit('${s.sr_code}')">✏️ Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteStudent('${s.sr_code}', '${s.name}')">🗑️ Delete</button>
+      </div></td>` : ''}
+    </tr>`;
+  }).join('');
+  return `<table>
+    <thead><tr>
+      <th>#</th><th>Name</th><th>SR-Code</th><th>Section</th><th>Status</th><th>Dean's List</th><th>Average</th>
+      ${withActions ? '<th>Actions</th>' : ''}
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function emptyState(msg) {
+  return `<div class="empty"><div class="emoji">📭</div><p>${msg}</p></div>`;
+}
+
+// ── Edit Modal ────────────────────────────────────────────────────────────────
+function openEdit(srCode) {
+  const s = students.find(s => s.sr_code === srCode);
+  if (!s) return;
+  editingSrCode = srCode;
+  document.getElementById('em-name').value = s.name;
+  document.getElementById('em-srcode').value = s.sr_code;
+  document.getElementById('em-section').value = s.section;
+  document.getElementById('edit-modal').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('edit-modal').style.display = 'none';
+  editingSrCode = null;
+}
+
+async function submitEdit() {
+  const name    = document.getElementById('em-name').value.trim();
+  const section = document.getElementById('em-section').value.trim();
+  if (!name || !section) { showToast('Fields cannot be empty.', 'error'); return; }
+  if (/\d/.test(name)) { showToast('Name must not contain numbers.', 'error'); return; }
+  try {
+    const res = await apiPut(`${API}/students/${editingSrCode}`, { name, section });
+    if (res.error) { showToast(res.error, 'error'); return; }
+    showToast('Student updated!');
+    closeModal();
+    await fetchStudents();
+    renderStudentList();
+  } catch { showToast('Server error.', 'error'); }
+}
+
+// ── Delete ────────────────────────────────────────────────────────────────────
+async function deleteStudent(srCode, name) {
+  if (!confirm(`Delete "${name}" (${srCode})? This cannot be undone.`)) return;
+  try {
+    const res = await apiDelete(`${API}/students/${srCode}`);
+    if (res.error) { showToast(res.error, 'error'); return; }
+    showToast(`"${name}" deleted.`);
+    await fetchStudents();
+    renderStudentList();
+  } catch { showToast('Server error.', 'error'); }
+}
+
+// ── Student Record ────────────────────────────────────────────────────────────
+async function loadRecord() {
+  const query = document.getElementById('sr-search').value.trim();
+  if (!query) { showToast('Enter SR-Code or name.', 'error'); return; }
+  await fetchStudents();
+  const student = students.find(s =>
+    s.sr_code.toLowerCase() === query.toLowerCase() ||
+    s.name.toLowerCase().includes(query.toLowerCase()));
+
+  const el = document.getElementById('sr-result');
+  if (!student) { el.innerHTML = emptyState('Student not found.'); return; }
+
+  const courses = student.courses || [];
+  const avg = computeAvg(courses);
+  const avgDisplay = avg !== null ? avg.toFixed(2) : 'N/A';
+
+  // Determine status banner
+  let bannerHtml = '';
+  if (avg !== null) {
+    const passed = avg <= 3.00;
+    const is1st  = avg >= 1.00 && avg <= 1.49;
+    const is2nd  = avg >= 1.50 && avg <= 1.99;
+
+    if (is1st) {
+      bannerHtml = `<div class="status-banner honor1">
+        <div class="banner-icon">🥇</div>
+        <div class="banner-text">
+          <div class="b-title">1st Honor — Passed</div>
+          <div class="b-sub">Average: ${avgDisplay} · Dean's List — First Honor (1.00–1.49)</div>
+        </div>
+      </div>`;
+    } else if (is2nd) {
+      bannerHtml = `<div class="status-banner honor2">
+        <div class="banner-icon">🥈</div>
+        <div class="banner-text">
+          <div class="b-title">2nd Honor — Passed</div>
+          <div class="b-sub">Average: ${avgDisplay} · Dean's List — Second Honor (1.50–1.99)</div>
+        </div>
+      </div>`;
+    } else if (passed) {
+      bannerHtml = `<div class="status-banner passed">
+        <div class="banner-icon">✅</div>
+        <div class="banner-text">
+          <div class="b-title">Passed</div>
+          <div class="b-sub">Average: ${avgDisplay} · Not in Dean's List</div>
+        </div>
+      </div>`;
+    } else {
+      bannerHtml = `<div class="status-banner failed">
+        <div class="banner-icon">❌</div>
+        <div class="banner-text">
+          <div class="b-title">Failed</div>
+          <div class="b-sub">Average: ${avgDisplay} · Grade above 3.00 — must retake subject(s)</div>
+        </div>
+      </div>`;
+    }
+  }
+
+  // Per-course rows with individual pass/fail
+  const courseRows = courses.map((c, i) => {
+    const cPassed = c.grade <= 3.00;
+    const cStatus = cPassed
+      ? '<span class="pass-badge">✔ Passed</span>'
+      : '<span class="fail-badge">✘ Failed</span>';
+    return `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${c.title}</td>
+      <td style="font-family:'DM Mono',monospace;font-weight:700">${c.grade.toFixed(2)}</td>
+      <td>${cStatus}</td>
+    </tr>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="record-grid">
+      <div class="record-stat"><div class="label">Name</div><div class="value">${student.name}</div></div>
+      <div class="record-stat"><div class="label">SR-Code</div><div class="value" style="font-family:'DM Mono',monospace">${student.sr_code}</div></div>
+      <div class="record-stat"><div class="label">Section</div><div class="value">${student.section}</div></div>
+      <div class="record-stat"><div class="label">Overall Average</div><div class="value" style="color:var(--blue-light)">${avgDisplay}</div></div>
+    </div>
+    ${bannerHtml}
+    <div class="table-wrap">
+      ${courses.length ? `<table>
+        <thead><tr><th>#</th><th>Course</th><th>Grade</th><th>Status</th></tr></thead>
+        <tbody>${courseRows}</tbody>
+      </table>` : emptyState('No courses added yet.')}
+    </div>`;
+}
+
+// ── Name Validation ───────────────────────────────────────────────────────────
+function validateNameInput(input) {
+  const cleaned = input.value.replace(/[0-9]/g, '');
+  if (cleaned !== input.value) {
+    input.value = cleaned;
+    showToast('Numbers are not allowed in the name field.', 'error');
+  }
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+fetchStudents().then(renderDashboard);
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+[
+  {
+    "name": "Juan Macalintal",
+    "sr_code": "25-19698",
+    "section": "1-B",
+    "courses": [
+      {
+        "title": "comprog",
+        "grade": 2.0
+      },
+      {
+        "title": "sts",
+        "grade": 2.25
+      },
+      {
+        "title": "dsa",
+        "grade": 1.75
+      }
+    ]
+  },
+  {
+    "name": "Maria Endozo",
+    "sr_code": "22-19699",
+    "section": "1-C",
+    "courses": [
+      {
+        "title": "comprog",
+        "grade": 0.0
+      },
+      {
+        "title": "dsa",
+        "grade": 0.0
+      },
+      {
+        "title": "sts",
+        "grade": 0.0
+      }
+    ]
+  },
+  {
+    "name": "John Harriette A, Macalintal",
+    "sr_code": "25-19699",
+    "section": "1-C",
+    "courses": []
+  }
+]
